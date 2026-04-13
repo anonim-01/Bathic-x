@@ -1,0 +1,27 @@
+diff --git a/index.tsx b/index.tsx
+index feacdaa..d6c74c4 100644
+--- a/index.tsx
++++ b/index.tsx
+@@ -67,12 +67,16 @@ const MIGRATION_STATS = [
+ 
+ // --- Components ---
+ 
+-const Stars = ({ count }: { count: number }) => (
+-  <span className="text-gold" style={{ letterSpacing: '1px', fontSize: '0.8rem' }}>
+-    {'★'.repeat(count)}
+-    <span style={{ opacity: 0.3 }}>{'★'.repeat(5 - count)}</span>
+-  </span>
+-);
++const Stars = ({ count }: { count: number }) => {
++  const filled = Math.max(0, Math.min(count, 5));
++  const empty = 5 - filled;
++  return (
++    <span className="text-gold" style={{ letterSpacing: '1px', fontSize: '0.8rem' }}>
++      {'★'.repeat(filled)}
++      <span style={{ opacity: 0.3 }}>{'★'.repeat(empty)}</span>
++    </span>
++  );
++};
+ 
+ const ProgressBar = ({ value, color }: { value: number; color: string }) => (
+   <div className="progress-bar">

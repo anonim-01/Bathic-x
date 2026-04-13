@@ -1,0 +1,32 @@
+From 930728380176e2abffc3416fd84532cbbb988aa1 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursor-agent@cursor.com>
+Date: Mon, 13 Apr 2026 21:21:35 +0000
+Subject: [PATCH] fix: remove pointer-events-none from modal backdrop so
+ onClick fires
+
+The backdrop overlay had pointer-events-none which prevented mouse events
+from reaching the element, making the onClick={onClose} handler dead code.
+Clicking outside the modal content did nothing; only the X button worked.
+
+Removing pointer-events-none allows the backdrop click to close the modal
+as users expect.
+---
+ components/PlanetDetailModal.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/components/PlanetDetailModal.tsx b/components/PlanetDetailModal.tsx
+index caea0c9..d17f2d6 100644
+--- a/components/PlanetDetailModal.tsx
++++ b/components/PlanetDetailModal.tsx
+@@ -276,7 +276,7 @@ export const PlanetDetailModal = ({ planet, onClose }: { planet: Planet; onClose
+       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-lg"
+     >
+-      <div className="absolute inset-0 pointer-events-none" onClick={onClose}></div>
++      <div className="absolute inset-0" onClick={onClose}></div>
+ 
+       {/* Fix: use MotionDiv to avoid layoutId type error */}
+       <MotionDiv 
+-- 
+2.43.0
+

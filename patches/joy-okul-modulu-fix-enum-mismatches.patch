@@ -1,0 +1,105 @@
+diff --git a/app/crm/dashboard/page.tsx b/app/crm/dashboard/page.tsx
+index 098f255..91e6c48 100644
+--- a/app/crm/dashboard/page.tsx
++++ b/app/crm/dashboard/page.tsx
+@@ -59,7 +59,7 @@ export default function DashboardPage() {
+           supabase
+             .from("schools")
+             .select("*", { count: "exact", head: true })
+-            .in("status", ["PROPOSAL_SENT", "NEGOTIATING"]),
++            .in("status", ["PROPOSAL_SENT", "NEGOTIATION"]),
+           supabase.from("visits").select("*, schools(name)").order("visit_date", { ascending: false }).limit(5),
+         ])
+ 
+@@ -166,8 +166,7 @@ export default function DashboardPage() {
+           color: '#64748b',
+           marginBottom: '24px'
+         }}>
+-          {new Date().toLocaleDateString("tr-TR", { day: "numeric" })} Aralık{" "}
+-          {new Date().toLocaleDateString("tr-TR", { year: "numeric" })}
++          {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
+         </p>
+ 
+         {/* Dashboard Cards with Proper Stats */}
+diff --git a/app/crm/kanban/page.tsx b/app/crm/kanban/page.tsx
+index 9573117..9ad51c3 100644
+--- a/app/crm/kanban/page.tsx
++++ b/app/crm/kanban/page.tsx
+@@ -44,8 +44,8 @@ const categories = [
+     icon: Phone,
+   },
+   {
+-    id: "VISITED",
+-    title: "Ziyaret",
++    id: "NEEDS_ANALYSIS",
++    title: "Analiz",
+     bgColor: "bg-gradient-to-br from-purple-500 to-purple-600",
+     icon: Users,
+   },
+@@ -56,7 +56,7 @@ const categories = [
+     icon: FileText,
+   },
+   {
+-    id: "NEGOTIATING",
++    id: "NEGOTIATION",
+     title: "Görüşme",
+     bgColor: "bg-gradient-to-br from-pink-500 to-pink-600",
+     icon: MessageCircle,
+diff --git a/app/crm/proposals/page.tsx b/app/crm/proposals/page.tsx
+index 4ff9d63..727e702 100644
+--- a/app/crm/proposals/page.tsx
++++ b/app/crm/proposals/page.tsx
+@@ -21,8 +21,10 @@ export default async function ProposalsPage() {
+     const colors: Record<string, string> = {
+       DRAFT: "bg-gray-100 text-gray-700",
+       SENT: "bg-blue-100 text-blue-700",
+-      APPROVED: "bg-green-100 text-green-700",
++      ACCEPTED: "bg-green-100 text-green-700",
+       REJECTED: "bg-red-100 text-red-700",
++      EXPIRED: "bg-yellow-100 text-yellow-700",
++      CANCELLED: "bg-orange-100 text-orange-700",
+     }
+     return colors[status] || "bg-gray-100 text-gray-700"
+   }
+diff --git a/app/crm/visits/page.tsx b/app/crm/visits/page.tsx
+index db7b9b8..8ebf35b 100644
+--- a/app/crm/visits/page.tsx
++++ b/app/crm/visits/page.tsx
+@@ -26,11 +26,12 @@ export default async function VisitsPage() {
+ 
+   const getTypeName = (type: string) => {
+     const types: Record<string, string> = {
+-      FIRST_CONTACT: "İlk Görüşme",
+-      PRESENTATION: "Sunum",
+-      DEMO: "Demo",
+-      NEGOTIATION: "Görüşme",
++      INITIAL: "İlk Görüşme",
+       FOLLOWUP: "Takip",
++      DEMO: "Demo",
++      TECHNICAL: "Teknik",
++      CONTRACT: "Sözleşme",
++      OTHER: "Diğer",
+     }
+     return types[type] || type
+   }
+diff --git a/components/crm/add-visit-dialog.tsx b/components/crm/add-visit-dialog.tsx
+index a657f91..b657d20 100644
+--- a/components/crm/add-visit-dialog.tsx
++++ b/components/crm/add-visit-dialog.tsx
+@@ -304,11 +304,12 @@ export function AddVisitDialog({ schools, users }: { schools: School[]; users: U
+                   <SelectValue placeholder="Tip seçin" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-white">
+-                  <SelectItem value="FIRST_CONTACT">İlk Görüşme</SelectItem>
+-                  <SelectItem value="PRESENTATION">Sunum</SelectItem>
+-                  <SelectItem value="DEMO">Demo</SelectItem>
+-                  <SelectItem value="NEGOTIATION">Görüşme</SelectItem>
++                  <SelectItem value="INITIAL">İlk Görüşme</SelectItem>
+                   <SelectItem value="FOLLOWUP">Takip</SelectItem>
++                  <SelectItem value="DEMO">Demo</SelectItem>
++                  <SelectItem value="TECHNICAL">Teknik</SelectItem>
++                  <SelectItem value="CONTRACT">Sözleşme</SelectItem>
++                  <SelectItem value="OTHER">Diğer</SelectItem>
+                 </SelectContent>
+               </Select>
+             </div>
